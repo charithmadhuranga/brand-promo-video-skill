@@ -1,0 +1,14 @@
+{
+  "name": "Linen Summer Shirt",
+  "category": "shirt",
+  "price": "$49",
+  "compare_at": "",
+  "offer": "",
+  "features": ["100% European linen", "Relaxed, breathable fit", "5 summer colours"],
+  "audience": "25-35, city, minimal wardrobe",
+  "cta": "Shop the drop",
+  "link": "yourbrand.com/linen",
+  "music": "",
+  "hashtags": ["#linenshirt", "#summerstyle"],
+  "notes": "Anything the AI should know: the story, what must be shown, words to avoid."
+}

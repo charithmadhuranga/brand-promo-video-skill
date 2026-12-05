@@ -1,0 +1,10 @@
+---
+description: Create beat-synced promo videos (TikTok, Instagram, Facebook, YouTube Shorts) from a brand's music, product photos, packaging and clips
+globs:
+alwaysApply: false
+---
+Use the brand-promo-video skill at ~/.agents/skills/brand-promo-video-skill.
+Read its SKILL.md first, then follow the fast path: check → analyze (look at the
+contact sheets) → write scripts A/B (references/script-writing.md,
+references/script-format.md) → plan (show the storyboard) → render --preview →
+review → render. Never invent product claims; music must be the user's own file.

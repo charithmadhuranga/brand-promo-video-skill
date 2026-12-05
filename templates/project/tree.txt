@@ -1,0 +1,16 @@
+my-brand/                          ← the project folder you pass to promo.py
+├── brand/
+│   ├── brand.json                 name, handle, website, colours, CTA, fonts
+│   ├── logo.png                   transparent PNG (optional, used on the end card)
+│   └── fonts/                     .ttf/.otf brand fonts (optional)
+├── music/                         shared tracks for every product (optional)
+├── products/
+│   ├── 01-linen-shirt/            one folder per product (any name, no spaces)
+│   │   ├── product.json           name, price, features, CTA (optional but recommended)
+│   │   ├── music/                 track for THIS product: .mp3 .wav .m4a (wins over music/)
+│   │   ├── photos/                product + model shots: .jpg .png .webp
+│   │   ├── packaging/             box, bag, tags, unboxing shots
+│   │   └── clips/                 video clips: .mp4 .mov .m4v .webm
+│   └── 02-cargo-pants/
+│       └── …same layout…
+└── output/                        generated: scripts, videos, covers, posting kits

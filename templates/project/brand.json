@@ -1,0 +1,20 @@
+{
+  "name": "Your Brand",
+  "handle": "@yourbrand",
+  "website": "yourbrand.com",
+  "tagline": "Made to move",
+  "voice": "confident, playful, minimal",
+  "cta": "Shop now",
+  "colors": {
+    "background": "#0f0f10",
+    "accent": "#ff4d2e",
+    "text": "#ffffff"
+  },
+  "fonts": {
+    "display": "",
+    "body": ""
+  },
+  "logo": "logo.png",
+  "logo_bug": false,
+  "music": ""
+}
