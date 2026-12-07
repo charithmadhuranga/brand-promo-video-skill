@@ -1,6 +1,6 @@
 ---
 name: brand-promo-video-skill
-description: Create short, trendy, beat-synced promotional videos for brands (clothing, fashion, accessories, any physical product) for TikTok, Instagram Reels + feed, Facebook Reels + feed and YouTube Shorts from the user's own assets — a music file (mp3/wav/m4a), product photos, packaging photos and video clips. Analyses the assets (beats, drops, motion, subject crops), writes a video script/storyboard first, then renders one video per platform in the right aspect ratio (9:16, 4:5) and safe zones, with kinetic text, cuts on the beat, transitions (whip, flash, zoom, glitch, wipe), motion (snap-zoom, beat-zoom, pans, shake), colour grades, stickers, price tags and an end-card call to action, plus covers and a posting kit. Handles many products at once from a folder structure. Use when the user wants promo/ad/viral/social videos, reels, TikToks or shorts for a brand or product.
+description: Create short, trendy, beat-synced promotional videos for brands (clothing, fashion, accessories, any physical product) for TikTok, Instagram Reels + feed, Facebook Reels + feed and YouTube Shorts from the user's own assets — a music file (mp3/wav/m4a), product photos, packaging photos and video clips. Analyses the assets (beats, drops, motion, subject crops), writes a video script/storyboard first, then renders one video per platform in the right aspect ratio (9:16, 4:5) and safe zones, with kinetic text, cuts on the beat, transitions (whip, flash, zoom, glitch, wipe), motion (snap-zoom, beat-zoom, pans, shake), colour grades, stickers, price tags and an end-card call to action, plus designed thumbnails, covers and a posting kit. Handles many products at once from a folder structure. Use when the user wants promo/ad/viral/social videos, reels, TikToks or shorts for a brand or product.
 license: MIT
 metadata:
   version: "1.0"
@@ -79,7 +79,10 @@ this tree, or run `init` and ask them to drop the files in.
    Fix the script, re-preview.
 6. `promo.py render my-brand` (full 1080p, all products, all variants, six
    platforms) → `output/<id>/<variant>/{tiktok,instagram-reels,youtube-shorts,
-   facebook-reels,instagram-feed,facebook-feed}.mp4` + `covers/` + `post.md`.
+   facebook-reels,instagram-feed,facebook-feed}.mp4` + `covers/` (frame grabs) +
+   `thumbnails/` (designed covers: hero photo, logo, title, kicker, sub; set them with the
+   script's `thumbnail` field, re-make with `promo.py thumbnails`) + `post.md` +
+   `description.txt` (paste-ready description with the shop `post.link`; `promo.py post` rewrites it).
 7. Verify (`references/verification.md`) and hand over: list each file, its
    length, the hook, and the posting kit.
 
@@ -116,6 +119,7 @@ render). Use it only when the user explicitly wants zero review.
 | `scripts/timeline.py` | script → beat-timed plan; vocabulary of motions/fx/transitions |
 | `scripts/footage.py` | frame renderer: layouts, motion, fx, grades, transitions |
 | `scripts/overlay.py` | kinetic text styles, stickers, price tag, logo bug, end card |
+| `scripts/thumbnail.py` | designed thumbnail per platform (safe-zone aware) |
 | `scripts/platforms.py` | sizes + safe zones per platform |
 | `scripts/draft.py` | baseline A/B scripts |
 | `references/script-writing.md` | **how to write a scroll-stopping promo script** |

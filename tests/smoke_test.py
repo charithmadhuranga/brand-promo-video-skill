@@ -213,7 +213,7 @@ def main():
                 d = float(info["format"]["duration"])
                 if not 5 < d < 59:
                     errors.append(f"{f.name}: duration {d:.1f}s")
-            for extra in ("post.md", "script.md", "covers/tiktok.jpg", "review/tiktok-shots.jpg",
+            for extra in ("post.md", "script.md", "covers/tiktok.jpg", "thumbnails/tiktok.jpg", "description.txt", "review/tiktok-shots.jpg",
                           "review/instagram-reels-guides.jpg"):
                 if not (vdir / extra).exists():
                     errors.append(f"missing {vdir / extra}")

@@ -10,6 +10,8 @@ Facebook and YouTube Shorts from a brand's own music, photos and clips.
     promo.py draft   <project> [--product id]  baseline scripts A/B (agent then rewrites)
     promo.py plan    <project> --product id [--variant A]   timeline + storyboard.md
     promo.py render  <project> [--product id] [--variant A|all] [--platforms tiktok,...] [--preview]
+    promo.py thumbnails <project> [--product id] [--variant A]   designed cover images only
+    promo.py post    <project> [--product id]  rewrite post.md + description.txt (no render)
     promo.py review  <project> --product id [--variant A]   contact sheets + safe-zone guides
     promo.py all     <project>                 analyze → draft (if missing) → render everything
 
@@ -36,6 +38,7 @@ from PIL import Image, ImageDraw  # noqa: E402
 import analyze as AN  # noqa: E402
 import draft as DR  # noqa: E402
 import prepare as PR  # noqa: E402
+import thumbnail as TH  # noqa: E402
 import footage as FT  # noqa: E402
 import overlay as OV  # noqa: E402
 import timeline as TL  # noqa: E402
@@ -313,6 +316,37 @@ def write_post(script, plan, vdir: Path, plats):
             L += ["", f"_{pp['note']}_"]
         L.append("")
     (vdir / "post.md").write_text("\n".join(L))
+    (vdir / "description.txt").write_text(description(post) + "\n")
+
+
+def description(post: dict, platform: str = "tiktok") -> str:
+    """Ready-to-paste video description: post.description if the script has one,
+    else caption + shop link + that platform's hashtags. Emoji are fine here."""
+    if post.get("description"):
+        return post["description"].strip()
+    pp = (post.get("per_platform") or {}).get(platform, {})
+    cap = pp.get("caption", post.get("caption", ""))
+    link = post.get("link", "")
+    tags = (pp.get("extra", []) + post.get("hashtags", []))[: pp.get("hashtags", 5)]
+    parts = [cap]
+    if link and link not in cap:
+        parts.append(f"Shop: {link}")
+    if tags:
+        parts.append(" ".join(tags))
+    return "\n\n".join(x for x in parts if x)
+
+
+def cmd_post(a):
+    """Rewrite post.md + description.txt from the scripts without re-rendering."""
+    proj = Project(Path(a.project))
+    plats = parse_platforms(a.platforms)
+    for p in proj.products(a.product):
+        for v in variants(p, a.variant):
+            plan, script = get_plan(p, v)
+            vdir = p.out / v / ("preview" if a.preview else "")
+            vdir.mkdir(parents=True, exist_ok=True)
+            write_post(script, plan, vdir, plats)
+            print(f"  {(vdir / 'description.txt').relative_to(proj.root)}")
 
 
 def render_variant(p, variant, plats, preview: bool, force: bool):
@@ -360,11 +394,43 @@ def render_variant(p, variant, plats, preview: bool, force: bool):
     s0 = plan["shots"][0]
     for name in plats:
         grab(vdir / f"{name}.mp4", min(1.0, s0["t1"] - 0.1), covers / f"{name}.jpg")
+    make_thumbnails(p, script, plats, vdir, factor)
     review_sheets(plan, vdir, plats)
     write_post(script, plan, vdir, plats)
     shutil.copy(p.out / "scripts" / f"{variant}.md", vdir / "script.md")
     print(f"  review: {(vdir / 'review').relative_to(proj.root)}/  posting kit: "
           f"{(vdir / 'post.md').relative_to(proj.root)}")
+
+
+def make_thumbnails(p, script, plats, vdir: Path, factor: float = 1.0):
+    """Designed cover per platform → <variant>/thumbnails/<platform>.jpg (see thumbnail.py)."""
+    proj = p.project
+    spec = TH.default_spec(p, script, AN.load(p))
+    fonts = Fonts(proj.brand_dir, proj.brand)
+    done = {}
+    for name in plats:
+        pspec = PLATFORMS[name]
+        (W, H), safe = scaled(pspec["size"], pspec["safe"], factor)
+        out = vdir / "thumbnails" / f"{name}.jpg"
+        sig = json.dumps([W, H, safe], sort_keys=True)
+        if sig in done:
+            shutil.copy(done[sig], out)
+            continue
+        cover = vdir / "covers" / f"{name}.jpg"
+        TH.render(p, spec, colors(proj.brand), fonts, proj.logo(), W, H, safe, out,
+                  cover if cover.exists() else None)
+        done[sig] = out
+    print(f"  thumbnails: {(vdir / 'thumbnails').relative_to(proj.root)}/")
+
+
+def cmd_thumbnails(a):
+    proj = Project(Path(a.project))
+    plats = parse_platforms(a.platforms)
+    for p in proj.products(a.product):
+        for v in variants(p, a.variant):
+            script = load_json(p.script_path(v))
+            vdir = p.out / v / ("preview" if a.preview else "")
+            make_thumbnails(p, script, plats, vdir, 0.5 if a.preview else 1.0)
 
 
 def cmd_render(a):
@@ -403,7 +469,7 @@ def cmd_all(a):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("cmd", choices=["init", "check", "prepare", "fonts", "analyze", "draft", "plan", "render", "review", "all"])
+    ap.add_argument("cmd", choices=["init", "check", "prepare", "fonts", "analyze", "draft", "plan", "render", "thumbnails", "post", "review", "all"])
     ap.add_argument("project", help="brand project folder (holds brand/ and products/)")
     ap.add_argument("--product", help="one product folder name (default: all)")
     ap.add_argument("--products", help="init: comma-separated product folder names to create")

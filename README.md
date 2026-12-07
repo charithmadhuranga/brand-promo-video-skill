@@ -33,7 +33,7 @@ your folders ──► analyze ──► script + storyboard ──► render �
   button and @handle.
 - **Smart framing**: product detection for crops, landscape media shown on a
   blurred fill, packaging as floating cards, auto text scrims on bright photos.
-- **Deliverables**: six platform files per variant, cover images, a posting kit
+- **Deliverables**: six platform files per variant, designed thumbnails, cover frames, a posting kit
   (`post.md` with captions and hashtags per platform), storyboard and review sheets.
 - **Many products at once**: one folder per product.
 
@@ -59,7 +59,7 @@ my-brand/                          ← the project folder
     └── 01-linen-shirt/
         ├── analysis/              analysis.json + photos.jpg, clips.jpg, music.png
         ├── scripts/               A.json, B.json (the scripts) + A.md, B.md (storyboards)
-        ├── A/                     tiktok.mp4 … facebook-feed.mp4, covers/, post.md, review/
+        ├── A/                     tiktok.mp4 … facebook-feed.mp4, thumbnails/, covers/, post.md, review/
         └── B/
 ```
 
@@ -156,6 +156,7 @@ Options: `--product <id>`, `--variant A|B|all`, `--platforms tiktok,instagram-re
 | plan | `timeline.py` | beats → exact times, transitions centred on cuts, clip windows validated |
 | footage | `footage.py` | per frame (Pillow/numpy): layout, sub-pixel motion, FX, transitions, grade, vignette, grain → H.264 per canvas size |
 | overlay | `overlay.py` | per platform: kinetic text, stickers, price, logo bug, end card as RGBA frames → composited by ffmpeg with the music (−14 LUFS) |
+| thumbnails | `thumbnail.py` | designed cover per platform: hero photo cropped around its subject, logo, kicker, title with accent emphasis, sub line, optional badge, inside the safe zone |
 | review | `promo.py` | covers, per-shot contact sheets, safe-zone guides, post.md |
 
 ## Test

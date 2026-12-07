@@ -480,10 +480,17 @@ STYLES = {"pop": PopText, "box": BoxText, "outline": OutlineText, "beat": BeatWo
 
 
 class Sub(Element):
-    def __init__(self, ctx, text, t0, t1, top, align):
+    def __init__(self, ctx, text, t0, t1, top, align, pill=False):
         self.ctx, self.t0, self.t1 = ctx, t0, t1
         f = ctx.font("body", 42)
-        sp = text_sprite(clean(text), f, ctx.c["text"], shadow=0.75)
+        sp = text_sprite(clean(text), f, ctx.c["text"], shadow=0 if pill else 0.75)
+        if pill:          # dark translucent pill: legible on bright photos and under box headlines
+            pad = sp.info["pad"]
+            core = sp.crop((pad // 2, pad // 2, sp.width - pad // 2, sp.height - pad // 2))
+            bg = rrect(core.width + 28 * ctx.s, core.height + 6 * ctx.s, (core.height + 6 * ctx.s) / 2,
+                       (12, 12, 14, 165))
+            bg.alpha_composite(core, (int((bg.width - core.width) / 2), int((bg.height - core.height) / 2)))
+            sp = bg
         mw = ctx.x1 - ctx.x0
         self.scale = min(1.0, mw / sp.width)
         self.sp = sp
@@ -789,7 +796,8 @@ def build_elements(ctx: Ctx, plan: dict, brand: dict) -> list[Element]:
                 top = getattr(getattr(el, "b", None), "bottom", None)
                 if top is None:
                     top = place_y(ctx, s["text_pos"], 80 * ctx.s) + 90 * ctx.s
-                els.append(Sub(ctx, s["sub"], t0 + 0.35, t1, top + 18 * ctx.s, s["align"]))
+                pill = s["text_style"] == "box" or bool(want)
+                els.append(Sub(ctx, s["sub"], t0 + 0.35, t1, top + 18 * ctx.s, s["align"], pill))
         elif s.get("sub"):
             els.append(Sub(ctx, s["sub"], t0 + 0.1, t1, place_y(ctx, s["text_pos"], 60 * ctx.s), s["align"]))
         if s.get("sticker"):

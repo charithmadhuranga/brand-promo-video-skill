@@ -30,7 +30,7 @@ Under 60 s so every app treats it as a short/reel.
 
 - **TikTok**: caption 1 line + 3–5 hashtags. If you post with your own audio, the
   track plays as "original sound"; licensed tracks only.
-- **Instagram Reels**: choose the cover in-app (`covers/instagram-reels.jpg`).
+- **Instagram Reels**: upload `thumbnails/instagram-reels.jpg` as the cover (or pick `covers/instagram-reels.jpg`).
   The grid crops it to 3:4, so key text stays in the middle band (already done).
   Turn on "Also share to feed" only if you are not posting the 4:5 version.
 - **YouTube Shorts**: the title is the hook line; add `#shorts`.

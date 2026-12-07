@@ -96,8 +96,19 @@ the project root when prefixed with `/` (`/music/shared.mp3`).
 | `logo` | true | show brand logo at the top |
 | `transition` | `flash` | into the end card |
 
+## Thumbnail
+
+`thumbnail` (optional): `{"asset": "photos/look-1.jpg", "kicker": "New in", "title": "Linen *Summer* Shirt",
+"sub": "100% European linen", "badge": "NEW", "focus": [0.5, 0.4], "logo": true}`. Defaults: the
+script's first photo shot, product name (last word emphasised), brand name, product `material` or first
+feature, no badge, subject from the analysis. Output `<variant>/thumbnails/<platform>.jpg`; the TikTok
+one is the in-app cover, YouTube Shorts and Reels accept it as an uploaded cover.
+
 ## Post (posting kit)
 
-`post.caption`, `post.hashtags[]`, `post.per_platform.<platform>` with
+`post.caption`, `post.hashtags[]`, `post.link` (shop/product URL), `post.description`
+(full ready-to-paste text, optional), `post.per_platform.<platform>` with
 `caption`, `hashtags` (count), `extra` (tags put first, e.g. `#shorts`),
-`note`. Rendered to `<variant>/post.md`.
+`note`. Rendered to `<variant>/post.md` and `<variant>/description.txt` (the TikTok
+description: `post.description`, or caption + "Shop: <link>" + hashtags).
+`promo.py post <project>` rewrites both without re-rendering.
