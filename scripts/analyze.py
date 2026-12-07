@@ -264,7 +264,7 @@ def analyze_product(prod: Product) -> dict:
                                "(video falls back to a 120 BPM grid and a silent track)")
     if prod.heic():
         res["warnings"].append(f"HEIC/AVIF files are skipped: {[p.name for p in prod.heic()]} — "
-                               "export them as JPG")
+                               "run `promo.py prepare` to convert them to JPG")
     if len(res["photos"]) + len(res["clips"]) < 3:
         res["warnings"].append("fewer than 3 visual assets: the edit will repeat shots")
     photo_sheet(sheet_items, out / "photos.jpg")

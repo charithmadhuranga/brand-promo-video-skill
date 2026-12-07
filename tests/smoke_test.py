@@ -4,7 +4,8 @@
     python tests/smoke_test.py [--keep DIR] [--full]
 
 Builds 2 products (generated photos, packaging, moving clips, a 124/96 BPM
-track with a drop), then runs check → analyze → draft → plan → render
+track with a drop, a symlinked clip, a HEIC photo named .png), then runs
+check → prepare → analyze → draft → plan → render
 (--preview, all platforms; --full also renders TikTok at 1080x1920) and
 asserts: every platform file exists with the right size, duration matches
 the plan, audio is present, text is visible on the hook frame, cuts land on
@@ -138,7 +139,19 @@ def make_project(root: Path):
     p2 = root / "products/02-night-tee"
     for i in range(3):
         photo(p2 / "photos" / f"tee-{i}.png", (1080, 1350), (20 + 30 * i, 24, 40), (30, 30, 34))
-    clip(p2 / "clips/spin.mov", (1080, 1920), (30, 30, 34), secs=4)
+    # spin.mov lives outside the project and is symlinked in (shared media folder)
+    media = root.parent / "shared-media"
+    media.mkdir(parents=True, exist_ok=True)
+    clip(media / "spin.mov", (1080, 1920), (30, 30, 34), secs=4)
+    (p2 / "clips/spin.mov").symlink_to(media / "spin.mov")
+    try:                                   # HEIC packaging photo saved as .png (phone export)
+        import pillow_heif
+        pillow_heif.register_heif_opener()
+        box(p2 / "packaging/bag.jpg", (1200, 1600))
+        Image.open(p2 / "packaging/bag.jpg").save(p2 / "packaging/bag.png", format="HEIF")
+        (p2 / "packaging/bag.jpg").unlink()
+    except ImportError:
+        print("(pillow-heif not installed: skipping the HEIC part of the test)")
     track(root / "music/shared.wav", 96)
     (p2 / "product.json").write_text(json.dumps({"name": "Night Tee", "price": "LKR 4,900",
                                                  "features": ["Heavyweight cotton", "Boxy fit"]}, indent=2))
@@ -167,6 +180,12 @@ def main():
         shutil.rmtree(root)
     make_project(root)
     run("check", str(root))
+    run("prepare", str(root), "--stills", "2", "--min-visuals", "5")
+    p2 = root / "products/02-night-tee"
+    if (p2 / "_originals/packaging/bag.png").exists():
+        assert (p2 / "packaging/bag.jpg").exists(), "HEIC .png was not converted"
+    assert len(list((p2 / "photos/stills").glob("*.jpg"))) == 2, "stills not extracted from the symlinked clip"
+    assert not (root / "products/01-linen-shirt/photos/stills").exists(), "--min-visuals ignored"
     run("analyze", str(root))
     an = json.loads((root / "output/01-linen-shirt/analysis/analysis.json").read_text())
     bpm = an["music"]["bpm"]

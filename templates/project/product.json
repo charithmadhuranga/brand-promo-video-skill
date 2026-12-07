@@ -1,6 +1,8 @@
 {
   "name": "Linen Summer Shirt",
   "category": "shirt",
+  "material": "100% linen",
+  "description": "Short description from the shop/marketplace listing (facts only).",
   "price": "$49",
   "compare_at": "",
   "offer": "",

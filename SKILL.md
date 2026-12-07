@@ -22,7 +22,8 @@ assets ─► analyze ─► SCRIPT (you write it) ─► plan ─► render ─
 ```
 
 All commands: `python <skill>/scripts/promo.py <cmd> <project> [options]`
-(Python ≥ 3.10 with `numpy` + `Pillow`, and `ffmpeg`/`ffprobe` on PATH).
+(Python ≥ 3.10 with `numpy` + `Pillow` (+ `pillow-heif` for iPhone photos), and
+`ffmpeg`/`ffprobe` on PATH).
 Use a venv: `uv venv .venv && uv pip install --python .venv/bin/python -r <skill>/requirements.txt`.
 
 ## 1. Assets: the folder structure (give this to the user)
@@ -36,7 +37,7 @@ my-brand/
 ├── music/                shared track(s) for all products (optional)
 └── products/
     └── 01-linen-shirt/   one folder per product
-        ├── product.json  name, price, compare_at, offer, features[], cta, link, notes
+        ├── product.json  name, material, description, price, compare_at, offer, features[], cta, link, notes
         ├── music/        the track for THIS product (.mp3 .wav .m4a …) — wins over music/
         ├── photos/       product + on-model photos
         ├── packaging/    box, bag, tags, unboxing shots
@@ -53,6 +54,13 @@ this tree, or run `init` and ask them to drop the files in.
 
 1. `promo.py check my-brand`: fix anything flagged (missing music, < 3
    visuals, HEIC files, no product.json).
+   `promo.py prepare my-brand` converts HEIC/AVIF to JPG, detected by content so
+   renamed files like `package.png` are caught too. Originals go to `_originals/`.
+   Add `--stills 6` when a product has fewer than ~5 photos: it pulls the sharpest,
+   evenly spread frames of each clip into `photos/stills/`. Assets may be symlinks
+   into a shared media folder.
+   Listing details (marketplace/shop page) go into `product.json`: `name`,
+   `material`, `description`, `features[]`. Leave out prices unless the user wants them.
 2. `promo.py analyze my-brand` → `output/<id>/analysis/analysis.json` +
    `photos.jpg`, `clips.jpg`, `music.png`. **Open and look at all three
    sheets** before writing anything: they show which photo is the hero, where
@@ -102,6 +110,7 @@ render). Use it only when the user explicitly wants zero review.
 | Path | Purpose |
 |---|---|
 | `scripts/promo.py` | CLI: init, check, fonts, analyze, draft, plan, render, review, all |
+| `scripts/prepare.py` | HEIC/AVIF → JPG (by content), stills from clips |
 | `scripts/analyze.py` | photo/clip/music analysis + contact sheets |
 | `scripts/music.py` | tempo, beat grid, downbeats, drops (numpy only) |
 | `scripts/timeline.py` | script → beat-timed plan; vocabulary of motions/fx/transitions |

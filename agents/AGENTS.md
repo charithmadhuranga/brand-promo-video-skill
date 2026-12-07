@@ -10,7 +10,8 @@ packaging photos and clips.
 
 1. The user's project folder must look like this (create with `promo.py init`):
    `brand/{brand.json,logo.png,fonts/}`, `music/`, `products/<id>/{product.json,music/,photos/,packaging/,clips/}`.
-2. `python <skill>/scripts/promo.py check <project>` → fix flagged items.
+2. `python <skill>/scripts/promo.py check <project>` → fix flagged items
+   (`promo.py prepare <project> [--stills 6]` converts HEIC and adds stills from clips).
 3. `promo.py analyze <project>` → LOOK at `output/<id>/analysis/{photos.jpg,clips.jpg,music.png}`.
 4. Write `output/<id>/scripts/A.json` and `B.json` following
    `<skill>/references/script-writing.md` + `script-format.md` (or start from `promo.py draft`).

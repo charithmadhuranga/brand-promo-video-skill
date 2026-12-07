@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -15,8 +16,24 @@ HEIC_EXT = {".heic", ".heif", ".avif"}
 VIDEO_EXT = {".mp4", ".mov", ".m4v", ".webm", ".mkv", ".avi"}
 AUDIO_EXT = {".mp3", ".wav", ".m4a", ".aac", ".ogg", ".flac", ".opus"}
 
+# ISO-BMFF brands of HEIC/HEIF/AVIF stills (bytes 8-12 after "ftyp").
+HEIF_BRANDS = {b"heic", b"heix", b"hevc", b"hevx", b"heim", b"heis", b"mif1", b"msf1", b"avif", b"avis"}
+
 # Words in a loose image's filename that mark it as packaging, not product.
 PACKAGING_HINTS = ("pack", "box", "bag", "tag", "label", "unbox", "parcel", "wrap", "mailer")
+
+
+def is_heif(p: Path) -> bool:
+    """True for HEIC/HEIF/AVIF content whatever the file is called (phones
+    save HEIC, and renamed files like `package.png` are common)."""
+    if p.suffix.lower() in HEIC_EXT:
+        return True
+    try:
+        with open(p, "rb") as f:
+            head = f.read(12)
+    except OSError:
+        return False
+    return len(head) == 12 and head[4:8] == b"ftyp" and head[8:12] in HEIF_BRANDS
 
 
 def die(msg: str) -> None:
@@ -148,10 +165,11 @@ class Product:
         if not d.is_dir():
             return []
         return sorted(p for p in d.rglob("*") if p.is_file() and p.suffix.lower() in exts
-                      and not p.name.startswith("."))
+                      and not p.name.startswith(".") and not (exts is IMAGE_EXT and is_heif(p)))
 
     def _loose(self, exts) -> list[Path]:
-        return sorted(p for p in self.dir.iterdir() if p.is_file() and p.suffix.lower() in exts)
+        return sorted(p for p in self.dir.iterdir() if p.is_file() and p.suffix.lower() in exts
+                      and not (exts is IMAGE_EXT and is_heif(p)))
 
     def photos(self) -> list[Path]:
         loose = [p for p in self._loose(IMAGE_EXT) if not any(h in p.stem.lower() for h in PACKAGING_HINTS)]
@@ -165,7 +183,9 @@ class Product:
         return self._files("clips", VIDEO_EXT) + self._loose(VIDEO_EXT)
 
     def heic(self) -> list[Path]:
-        return [p for p in self.dir.rglob("*") if p.suffix.lower() in HEIC_EXT]
+        """HEIC/AVIF images (by content) not yet converted by `promo.py prepare`."""
+        return [p for p in self.dir.rglob("*") if p.is_file() and "_originals" not in p.parts
+                and p.suffix.lower() in IMAGE_EXT | HEIC_EXT and is_heif(p)]
 
     def music(self) -> Path | None:
         if self.meta.get("music"):
@@ -186,11 +206,20 @@ class Product:
     def rel(self, p: Path) -> str:
         """Asset path as written in scripts: relative to the product folder,
         or to the project root for shared files (prefixed with '/')."""
-        p = p.resolve()
-        try:
-            return str(p.relative_to(self.dir.resolve()))
-        except ValueError:
-            return "/" + str(p.relative_to(self.project.root))
+        # Symlinked assets (e.g. linked from a shared media folder) keep their
+        # link path: resolving would point outside the project.
+        p = Path(os.path.abspath(p))
+        for base, pre in ((Path(os.path.abspath(self.dir)), ""), (Path(os.path.abspath(self.project.root)), "/")):
+            try:
+                return pre + str(p.relative_to(base))
+            except ValueError:
+                pass
+        for base, pre in ((self.dir.resolve(), ""), (self.project.root, "/")):
+            try:
+                return pre + str(p.resolve().relative_to(base))
+            except ValueError:
+                pass
+        return str(p)
 
     def resolve(self, ref: str) -> Path:
         p = (self.project.root / ref[1:]) if ref.startswith("/") else (self.dir / ref)

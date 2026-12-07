@@ -22,7 +22,7 @@ Open `output/<id>/analysis/photos.jpg`, `clips.jpg`, `music.png` and skim
   `suggested_start`. The video starts at `music.start`, so pick the drop for
   a hook that hits hard, or a window that builds into a drop placed on your
   reveal shot.
-- **Facts** from `product.json` (`price`, `compare_at`, `offer`, `features`,
+- **Facts** from `product.json` (`material`, `description`, `price`, `compare_at`, `offer`, `features`,
   `cta`, `link`, `notes`) and `brand.json` (`voice`, `tagline`, `handle`). These
   are the only claims you may make.
 - **Photo quality**: `low_res` → keep it short/small (fit/card layout);

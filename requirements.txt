@@ -1,2 +1,3 @@
 numpy>=1.24
 Pillow>=10.1
+pillow-heif>=0.16   # optional: iPhone HEIC photos (promo.py prepare)

@@ -48,7 +48,7 @@ my-brand/                          ← the project folder
 ├── music/                         shared track(s) for every product (optional)
 ├── products/
 │   ├── 01-linen-shirt/            one folder per product (no spaces in the name)
-│   │   ├── product.json           name, price, features, CTA (recommended)
+│   │   ├── product.json           name, material, description, features, price, CTA (recommended)
 │   │   ├── music/                 track for THIS product: .mp3 .wav .m4a (wins over music/)
 │   │   ├── photos/                product + on-model photos: .jpg .png .webp
 │   │   ├── packaging/             box, bag, tags, unboxing photos
@@ -90,6 +90,11 @@ Create it automatically: `python scripts/promo.py init my-brand --products 01-li
 }
 ```
 
+**iPhone photos (HEIC)** and photos renamed to `.png`/`.jpg` that are really HEIC
+are converted by `promo.py prepare` (needs `pillow-heif`, in `requirements.txt`).
+Only have one clip per product? `prepare --stills 6` extracts the sharpest frames as photos.
+Assets can be symlinks to a shared media folder, so nothing needs to be copied.
+
 **Asset tips**: 4–12 photos (≥ 1080 px short side, vertical fills 9:16 best);
 1–6 clips of 3–20 s (vertical, 1080p/4K; 60 fps makes smoother slow-mo);
 1–3 packaging shots; one music file you have the rights to use.
@@ -128,6 +133,7 @@ renders all platforms.
 ```bash
 P=.venv/bin/python; S=scripts/promo.py; B=~/lumen
 $P $S check   $B                       # validate folders and files
+$P $S prepare $B --stills 6            # HEIC/AVIF → JPG (even if misnamed .png), + 6 stills per clip
 $P $S fonts   $B --fetch               # optional: free display/body fonts (OFL)
 $P $S analyze $B                       # beats/drops, motion, crops + contact sheets
 $P $S draft   $B                       # baseline scripts A/B → output/<id>/scripts/*.json (edit them)
@@ -144,6 +150,7 @@ Options: `--product <id>`, `--variant A|B|all`, `--platforms tiktok,instagram-re
 
 | step | module | what happens |
 |---|---|---|
+| prepare | `prepare.py` | HEIC/AVIF sniffed by content → JPG (EXIF-rotated, ≤ 2880 px), originals to `_originals/`; optional sharp stills from clips |
 | analyze | `analyze.py`, `music.py` | photos: size, brightness, sharpness, palette, subject box. Clips: motion curve, inner cuts, best windows. Music: spectral-flux onsets → tempo → DP beat tracker → downbeats → energy → drops and best windows |
 | script | you / `draft.py` | JSON script in beats (see `references/script-format.md`) |
 | plan | `timeline.py` | beats → exact times, transitions centred on cuts, clip windows validated |

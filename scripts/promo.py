@@ -4,6 +4,7 @@ Facebook and YouTube Shorts from a brand's own music, photos and clips.
 
     promo.py init    <project>                 scaffold the asset folders + templates
     promo.py check   <project>                 validate folders, files, brand settings
+    promo.py prepare <project> [--stills N]    HEIC/AVIF → JPG (by content), optional stills from clips
     promo.py fonts   <project> --fetch         download free display/body fonts to brand/fonts
     promo.py analyze <project> [--product id]  assets → analysis.json + contact sheets
     promo.py draft   <project> [--product id]  baseline scripts A/B (agent then rewrites)
@@ -34,6 +35,7 @@ from PIL import Image, ImageDraw  # noqa: E402
 
 import analyze as AN  # noqa: E402
 import draft as DR  # noqa: E402
+import prepare as PR  # noqa: E402
 import footage as FT  # noqa: E402
 import overlay as OV  # noqa: E402
 import timeline as TL  # noqa: E402
@@ -97,13 +99,28 @@ def cmd_check(a):
         if not mu:
             flag.append("no music")
         if p.heic():
-            flag.append(f"{len(p.heic())} HEIC (export as JPG)")
+            flag.append(f"{len(p.heic())} HEIC/AVIF (run `promo.py prepare`)")
         if not (p.dir / "product.json").exists():
             flag.append("no product.json (name from folder)")
         ok &= not any("needs" in x for x in flag)
         print(f"  {p.id:<28} photos={len(ph):<3} packaging={len(pk):<3} clips={len(cl):<3} "
               f"music={mu.name if mu else '—':<22} {'; '.join(flag)}")
     print("OK" if ok else "fix the items above")
+
+
+def cmd_prepare(a):
+    proj = Project(Path(a.project))
+    for p in proj.products(a.product):
+        try:
+            r = PR.prepare_product(p, a.stills, a.min_visuals)
+        except RuntimeError as e:
+            die(f"[{p.id}] {e}")
+        for src, dst in r["converted"]:
+            print(f"[{p.id}] {p.rel(dst)}  ← {src.name} (HEIC, original kept in _originals/)")
+        if r["stills"]:
+            print(f"[{p.id}] {len(r['stills'])} stills → {p.rel(r['stills'][0].parent)}/")
+        if not r["converted"] and not r["stills"]:
+            print(f"[{p.id}] nothing to do")
 
 
 def cmd_fonts(a):
@@ -386,7 +403,7 @@ def cmd_all(a):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("cmd", choices=["init", "check", "fonts", "analyze", "draft", "plan", "render", "review", "all"])
+    ap.add_argument("cmd", choices=["init", "check", "prepare", "fonts", "analyze", "draft", "plan", "render", "review", "all"])
     ap.add_argument("project", help="brand project folder (holds brand/ and products/)")
     ap.add_argument("--product", help="one product folder name (default: all)")
     ap.add_argument("--products", help="init: comma-separated product folder names to create")
@@ -394,6 +411,10 @@ def main():
     ap.add_argument("--platforms", help="comma list or 'all' (default: the six main platforms)")
     ap.add_argument("--preview", action="store_true", help="half-resolution fast render")
     ap.add_argument("--force", action="store_true", help="re-render footage / overwrite drafts")
+    ap.add_argument("--stills", type=int, default=0,
+                    help="prepare: sharp stills to extract per clip into photos/stills/ (default 0)")
+    ap.add_argument("--min-visuals", type=int, default=0,
+                    help="prepare: only extract stills when photos+clips < this (default: always)")
     ap.add_argument("--fetch", action="store_true", help="fonts: download the curated OFL fonts")
     a = ap.parse_args()
     globals()[f"cmd_{a.cmd}"](a)

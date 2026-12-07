@@ -9,7 +9,7 @@ my-brand/
 ├── music/                ← a track used by every product, optional
 └── products/
     └── 01-linen-shirt/   ← one folder per product
-        ├── product.json  ← name, price, 2–4 short features, CTA
+        ├── product.json  ← name, material, description, price, 2–4 short features, CTA
         ├── music/        ← THE track for this product (.mp3 / .wav / .m4a)
         ├── photos/       ← product + on-model photos
         ├── packaging/    ← box, bag, tags, unboxing photos

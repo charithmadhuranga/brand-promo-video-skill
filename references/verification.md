@@ -28,7 +28,8 @@ then render full size.
 |---|---|---|
 | `no products/ folder` | wrong path | pass the brand folder that holds `products/` |
 | `asset not found` | path in script not relative to the product folder | use `photos/x.jpg`, or `/music/x.mp3` for shared files |
-| HEIC photos ignored | Pillow can't read HEIC | export as JPG (`check` lists them) |
+| HEIC photos ignored / `cannot identify image file` | HEIC content (often renamed `.png`) | `promo.py prepare <project>` (needs `pillow-heif` or libheif) |
+| only 1 clip, shots repeat | too few visuals | `promo.py prepare <project> --stills 6` |
 | tempo looks doubled/halved | ambiguous rhythm | timing still lands on beats; set shot `beats` ×2 or ÷2; or override `music.start` |
 | cuts feel early/late | music starts off a beat | keep `"snap": true` (default) or choose `music.start` from `analysis.music.downbeats` |
 | clip shot freezes at the end | clip shorter than the shot | lower `beats`, raise `speed`, or pick an earlier `in` (`plan` prints a warning) |
